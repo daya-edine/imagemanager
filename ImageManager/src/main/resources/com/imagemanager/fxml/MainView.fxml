@@ -1,0 +1,183 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.image.*?>
+<?import javafx.geometry.*?>
+
+<!--
+    VUE (V dans MVC) : Fichier FXML décrivant l'interface graphique.
+
+    COURS - MVC :
+    - Le FXML décrit UNIQUEMENT la structure visuelle (quoi afficher)
+    - Il ne contient PAS de logique applicative
+    - Il est lié au Contrôleur via fx:controller
+    - Chaque élément interactif est lié au contrôleur via fx:id ou onAction
+
+    COURS - FXML :
+    - Chaque balise XML correspond à une classe JavaFX
+    - fx:id="monBouton" permet au contrôleur d'y accéder avec @FXML
+    - onAction="#maMethode" appelle la méthode du contrôleur
+-->
+
+<BorderPane xmlns="http://javafx.com/javafx/21"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.imagemanager.controller.MainController"
+            styleClass="root-pane">
+
+    <!-- ===== BARRE D'OUTILS EN HAUT ===== -->
+    <top>
+        <VBox styleClass="top-bar">
+            <HBox alignment="CENTER_LEFT" spacing="10" styleClass="toolbar">
+                <Label text="🖼 Image Manager" styleClass="app-title"/>
+                <Separator orientation="VERTICAL"/>
+
+                <!-- Bouton ouvrir image -->
+                <Button fx:id="btnOpen" text="📂 Ouvrir" onAction="#handleOpen"
+                        styleClass="btn-primary"/>
+
+                <!-- Bouton sauvegarder image filtrée -->
+                <Button fx:id="btnSave" text="💾 Sauvegarder" onAction="#handleSave"
+                        styleClass="btn-secondary" disable="true"/>
+
+                <Separator orientation="VERTICAL"/>
+
+                <!-- Bouton reset filtres -->
+                <Button fx:id="btnReset" text="↺ Reset" onAction="#handleReset"
+                        styleClass="btn-danger" disable="true"/>
+
+                <Separator orientation="VERTICAL"/>
+
+                <!-- Sauvegarde / chargement métadonnées JSON -->
+                <Button fx:id="btnSaveMeta" text="📋 Sauver métadonnées"
+                        onAction="#handleSaveMetadata" styleClass="btn-secondary"/>
+                <Button fx:id="btnLoadMeta" text="📋 Charger métadonnées"
+                        onAction="#handleLoadMetadata" styleClass="btn-secondary"/>
+
+                <!-- Label d'état -->
+                <Region HBox.hgrow="ALWAYS"/>
+                <Label fx:id="lblStatus" text="Aucune image chargée" styleClass="status-label"/>
+            </HBox>
+        </VBox>
+    </top>
+
+    <!-- ===== CONTENU PRINCIPAL ===== -->
+    <center>
+        <SplitPane dividerPositions="0.22, 0.78">
+
+            <!-- ===== PANNEAU GAUCHE : Bibliothèque ===== -->
+            <VBox styleClass="panel" minWidth="180">
+                <Label text="📚 Bibliothèque" styleClass="panel-title"/>
+                <Separator/>
+                <Label text="Images chargées :" styleClass="small-label"/>
+                <ListView fx:id="listImages" VBox.vgrow="ALWAYS"
+                          onMouseClicked="#handleImageSelected"
+                          styleClass="image-list"/>
+
+                <Separator/>
+                <Label text="🔍 Recherche par tag :" styleClass="small-label"/>
+                <HBox spacing="5">
+                    <TextField fx:id="txtSearch" promptText="Entrer un tag..."
+                               HBox.hgrow="ALWAYS" styleClass="search-field"/>
+                    <Button text="🔍" onAction="#handleSearch" styleClass="btn-icon"/>
+                </HBox>
+                <Button text="Afficher tout" onAction="#handleShowAll"
+                        maxWidth="Infinity" styleClass="btn-secondary"/>
+
+                <Separator/>
+                <Label text="Tous les tags :" styleClass="small-label"/>
+                <ListView fx:id="listAllTags" prefHeight="120" styleClass="tags-list"
+                          onMouseClicked="#handleTagClicked"/>
+            </VBox>
+
+            <!-- ===== PANNEAU CENTRAL : Image ===== -->
+            <VBox styleClass="panel-center" alignment="CENTER">
+                <!-- Affichage de l'image -->
+                <StackPane VBox.vgrow="ALWAYS" styleClass="image-container">
+                    <Label fx:id="lblNoImage" text="Ouvrez une image pour commencer"
+                           styleClass="placeholder-label"/>
+                    <ImageView fx:id="imageView"
+                               preserveRatio="true"
+                               fitWidth="650" fitHeight="500"
+                               styleClass="main-image"/>
+                </StackPane>
+
+                <!-- Informations sur l'image -->
+                <HBox spacing="15" styleClass="image-info" alignment="CENTER_LEFT">
+                    <Label fx:id="lblImageName" text="" styleClass="info-label"/>
+                    <Label fx:id="lblImageSize" text="" styleClass="info-label"/>
+                    <Label fx:id="lblFilters"   text="" styleClass="info-label-filters"/>
+                </HBox>
+            </VBox>
+
+            <!-- ===== PANNEAU DROIT : Outils ===== -->
+            <VBox styleClass="panel" minWidth="200" spacing="8">
+
+                <!-- Section Filtres -->
+                <Label text="🎨 Filtres" styleClass="panel-title"/>
+                <Separator/>
+
+                <Button text="⚫ Noir &amp; Blanc" onAction="#handleGreyscale"
+                        maxWidth="Infinity" styleClass="btn-filter"/>
+                <Button text="🟤 Sépia" onAction="#handleSepia"
+                        maxWidth="Infinity" styleClass="btn-filter"/>
+                <Button text="🔄 Échange RGB→GBR" onAction="#handleRGBSwap"
+                        maxWidth="Infinity" styleClass="btn-filter"/>
+                <Button text="✏️ Contours (Prewitt)" onAction="#handlePrewitt"
+                        maxWidth="Infinity" styleClass="btn-filter"/>
+
+                <Separator/>
+
+                <!-- Section Transformations -->
+                <Label text="🔄 Transformations" styleClass="panel-title"/>
+                <Separator/>
+
+                <Button text="↻ Rotation 90°" onAction="#handleRotation"
+                        maxWidth="Infinity" styleClass="btn-transform"/>
+                <Button text="↔ Symétrie Horizontale" onAction="#handleHSymmetry"
+                        maxWidth="Infinity" styleClass="btn-transform"/>
+                <Button text="↕ Symétrie Verticale" onAction="#handleVSymmetry"
+                        maxWidth="Infinity" styleClass="btn-transform"/>
+
+                <Separator/>
+
+                <!-- Section Tags -->
+                <Label text="🏷 Tags" styleClass="panel-title"/>
+                <Separator/>
+
+                <HBox spacing="5">
+                    <TextField fx:id="txtNewTag" promptText="Nouveau tag..."
+                               HBox.hgrow="ALWAYS" styleClass="tag-field"/>
+                    <Button text="+" onAction="#handleAddTag" styleClass="btn-add"/>
+                </HBox>
+
+                <Label text="Tags de cette image :" styleClass="small-label"/>
+                <FlowPane fx:id="tagContainer" hgap="5" vgap="5"
+                          styleClass="tag-container" prefWrapLength="180"/>
+
+                <Separator/>
+
+                <!-- Section Sécurité -->
+                <Label text="🔒 Sécurité" styleClass="panel-title"/>
+                <Separator/>
+
+                <Label text="Mot de passe :" styleClass="small-label"/>
+                <PasswordField fx:id="txtPassword" promptText="Entrer un mot de passe"
+                               styleClass="password-field"/>
+                <HBox spacing="5">
+                    <Button text="🔐 Chiffrer" onAction="#handleEncrypt"
+                            HBox.hgrow="ALWAYS" maxWidth="Infinity"
+                            styleClass="btn-encrypt"/>
+                    <Button text="🔓 Déchiffrer" onAction="#handleDecrypt"
+                            HBox.hgrow="ALWAYS" maxWidth="Infinity"
+                            styleClass="btn-decrypt"/>
+                </HBox>
+
+                <!-- Padding en bas -->
+                <Region VBox.vgrow="ALWAYS"/>
+            </VBox>
+
+        </SplitPane>
+    </center>
+
+</BorderPane>
